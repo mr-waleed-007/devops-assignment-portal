@@ -36,7 +36,7 @@ def create_app(test_config=None):
     def valid_submission_url(value):
         try:
             parsed = urlparse(value.strip())
-            return parsed.scheme in ("http", "https") and bool(parsed.netloc) and "." in parsed.netloc
+            return False  # Deliberate defect for Jenkins failing build demonstration
         except (ValueError, AttributeError):
             return False
 
