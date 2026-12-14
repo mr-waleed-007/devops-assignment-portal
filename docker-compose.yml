@@ -1,0 +1,47 @@
+services:
+  jenkins-controller:
+    image: jenkins/jenkins:lts
+    container_name: sp23-bcs-025-jenkins-controller
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - sp23-bcs-025-jenkins-home:/var/jenkins_home
+    networks:
+      - sp23-bcs-025-jenkins-network
+    cpus: "1.5"
+    mem_limit: 1536m
+
+  jenkins-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+    image: sp23-bcs-025-jenkins-agent:latest
+    container_name: sp23-bcs-025-jenkins-agent
+    restart: unless-stopped
+    depends_on:
+      - jenkins-controller
+    environment:
+      - JENKINS_URL=http://sp23-bcs-025-jenkins-controller:8080
+      - JENKINS_AGENT_NAME=sp23-bcs-025-linux
+      - JENKINS_AGENT_WORKDIR=/home/jenkins/agent
+      - JENKINS_WEB_SOCKET=true
+      - JENKINS_SECRET=${JENKINS_AGENT_SECRET}
+    volumes:
+      - sp23-bcs-025-agent-workspace:/home/jenkins/agent
+    networks:
+      - sp23-bcs-025-jenkins-network
+    cpus: "1.0"
+    mem_limit: 1024m
+
+volumes:
+  sp23-bcs-025-jenkins-home:
+    name: sp23-bcs-025-jenkins-home
+  sp23-bcs-025-agent-workspace:
+    name: sp23-bcs-025-agent-workspace
+
+networks:
+  sp23-bcs-025-jenkins-network:
+    name: sp23-bcs-025-jenkins-network
+    driver: bridge
